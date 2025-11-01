@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>API Concessionária - Painel de Testes</title>
+    <style>
+        body {
+          background: #121212;
+          color: #e6e6e6;
+          font-family: "Segoe UI", Arial, sans-serif;
+          margin: 0;
+          padding: 20px;
+        }
+        h1 {
+          color: #4db6e2;
+          font-size: 26px;
+          border-bottom: 1px solid #333;
+          padding-bottom: 6px;
+        }
+        h2 {
+          color: #81c784;
+          margin-top: 30px;
+          font-size: 20px;
+        }
+        button {
+          background: #4db6e2;
+          color: #000;
+          font-weight: bold;
+          border: none;
+          padding: 10px 15px;
+          border-radius: 4px;
+          cursor: pointer;
+          margin: 4px;
+          transition: 0.2s;
+        }
+        button:hover { background: #6fd2ff; }
+        input {
+          background: #1e1e1e;
+          color: #e6e6e6;
+          border: 1px solid #555;
+          border-radius: 4px;
+          padding: 8px;
+          margin: 3px;
+          width: 240px;
+        }
+        pre {
+          background: #1e1e1e;
+          color: #9be7ff;
+          border: 1px solid #333;
+          border-radius: 6px;
+          padding: 15px;
+          white-space: pre-wrap;
+          word-break: break-word;
+          max-width: 900px;
+          min-height: 120px;
+        }
+        .section {
+          background: #181818;
+          border: 1px solid #2c2c2c;
+          border-radius: 6px;
+          padding: 15px;
+          margin-bottom: 20px;
+        }
+        .btn-secondary {
+          background: #81c784;
+          color: #000;
+        }
+        .btn-secondary:hover {
+          background: #a5d6a7;
+        }
+        #output { margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<h1>API Concessionária - Painel de Testes</h1>
+
+<div class="section">
+    <h2>1. Marca</h2>
+    <input id="marcaNome" placeholder="Nome da marca (ex: Toyota)">
+    <br>
+    <button onclick="criarMarca()">POST /marcas</button>
+    <button class="btn-secondary" onclick="listarMarcas()">GET /marcas</button>
+</div>
+
+<div class="section">
+    <h2>2. Modelo</h2>
+    <input id="modeloNome" placeholder="Nome do modelo (ex: Corolla)">
+    <input id="modeloMarcaId" placeholder="ID da marca (ex: 1)">
+    <br>
+    <button onclick="criarModelo()">POST /modelos</button>
+    <button class="btn-secondary" onclick="listarModelos()">GET /modelos</button>
+</div>
+
+<div class="section">
+    <h2>3. Veículo</h2>
+    <input id="veiculoModeloId" placeholder="ID do modelo">
+    <input id="veiculoAno" placeholder="Ano (ex: 2021)">
+    <input id="veiculoCor" placeholder="Cor (ex: Preto)">
+    <input id="veiculoPreco" placeholder="Preço (ex: 85000)">
+    <input id="veiculoKm" placeholder="KM (ex: 32000)">
+    <input id="veiculoStatus" placeholder="Status (ex: disponivel)">
+    <br>
+    <button onclick="criarVeiculo()">POST /veiculos</button>
+    <button class="btn-secondary" onclick="listarVeiculos()">GET /veiculos</button>
+    <button class="btn-secondary" onclick="listarDisponiveis()">GET /veiculos/disponiveis</button>
+</div>
+
+<div class="section">
+    <h2>Teste Rápido</h2>
+    <button style="background:#607d8b;color:#fff" onclick="popularExemplo()">Popular exemplo automático</button>
+</div>
+
+<div class="section">
+    <h2>Saída da API</h2>
+    <pre id="output">Nenhuma requisição ainda...</pre>
+</div>
+
+<script>
+    async function mostrar(resp) {
+      const text = await resp.text();
+      let parsed;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = text; }
+      document.getElementById('output').textContent =
+        JSON.stringify(parsed, null, 2) + "\n\nHTTP " + resp.status;
+    }
+    function mostrarErro(err){
+      document.getElementById('output').textContent = "Erro: " + err;
+    }
+
+    async function criarMarca(){
+      const nome = document.getElementById('marcaNome').value;
+      try{
+        const resp = await fetch('/marcas',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({nome})
+        });
+        await mostrar(resp);
+      }catch(e){mostrarErro(e);}
+    }
+    async function listarMarcas(){ try{await mostrar(await fetch('/marcas'));}catch(e){mostrarErro(e);} }
+
+    async function criarModelo(){
+      const nomeModelo = document.getElementById('modeloNome').value;
+      const marcaId = document.getElementById('modeloMarcaId').value;
+      const url = `/modelos?nomeModelo=${encodeURIComponent(nomeModelo)}&marcaId=${marcaId}`;
+      try{await mostrar(await fetch(url,{method:'POST'}));}catch(e){mostrarErro(e);}
+    }
+    async function listarModelos(){ try{await mostrar(await fetch('/modelos'));}catch(e){mostrarErro(e);} }
+
+    async function criarVeiculo(){
+      const modeloId = document.getElementById('veiculoModeloId').value;
+      const ano = document.getElementById('veiculoAno').value;
+      const cor = document.getElementById('veiculoCor').value;
+      const preco = document.getElementById('veiculoPreco').value;
+      const km = document.getElementById('veiculoKm').value;
+      const status = document.getElementById('veiculoStatus').value;
+      const url = `/veiculos?modeloId=${modeloId}&ano=${ano}&cor=${cor}&preco=${preco}&quilometragem=${km}&status=${status}`;
+      try{await mostrar(await fetch(url,{method:'POST'}));}catch(e){mostrarErro(e);}
+    }
+
+    async function listarVeiculos(){ try{await mostrar(await fetch('/veiculos'));}catch(e){mostrarErro(e);} }
+    async function listarDisponiveis(){ try{await mostrar(await fetch('/veiculos/disponiveis'));}catch(e){mostrarErro(e);} }
+
+    // teste automático
+    async function popularExemplo(){
+      document.getElementById('output').textContent = "Criando exemplo...";
+      try{
+        let resp = await fetch('/marcas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:'Honda'})});
+        let marca = await resp.json();
+        resp = await fetch(`/modelos?nomeModelo=Civic&marcaId=${marca.id}`,{method:'POST'});
+        let modelo = await resp.json();
+        const url = `/veiculos?modeloId=${modelo.id}&ano=2022&cor=Branco&preco=125000&quilometragem=15000&status=disponivel`;
+        resp = await fetch(url,{method:'POST'});
+        let veiculo = await resp.json();
+        document.getElementById('output').textContent =
+          "Exemplo criado com sucesso!\n\n" +
+          JSON.stringify({marca,modelo,veiculo},null,2);
+      }catch(e){mostrarErro(e);}
+    }
+</script>
+</body>
+</html>
